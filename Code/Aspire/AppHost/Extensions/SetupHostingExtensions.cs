@@ -9,7 +9,7 @@ public static class SetupHostingExtensions
         this IDistributedApplicationBuilder builder,
         VnmDatabaseResources db)
     {
-        var setupShell = "pwsh";
+        var setupShell = "/bin/bash";
         if (OperatingSystem.IsWindows())
         {
             var pwshPath = Path.Combine(
@@ -33,6 +33,19 @@ public static class SetupHostingExtensions
                 args)
             .WithReference(db.VnmDb)
             .WithEnvironment("CONTAINER_NAME", "vnm-sqlserver")
+            .WithEnvironment(context =>
+            {
+                if (!OperatingSystem.IsWindows())
+                {
+                    var sqlPassword = builder.Configuration["Parameters:sql-password"]
+                        ?? builder.Configuration["SA_PASSWORD"];
+
+                    if (!string.IsNullOrWhiteSpace(sqlPassword))
+                    {
+                        context.EnvironmentVariables["SA_PASSWORD"] = sqlPassword;
+                    }
+                }
+            })
             .WaitFor(db.SqlServer);
     }
 }

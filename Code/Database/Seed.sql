@@ -13,7 +13,10 @@ DECLARE @ContributorRoleId NVARCHAR(450)
 IF NOT EXISTS (SELECT 1 FROM [dbo].[AspNetRoles] WHERE [Name] = 'admin')
 BEGIN
     SET @AdminRoleId = NEWID()
-    INSERT INTO [dbo].[AspNetRoles] ([Id], [Name]) VALUES (@AdminRoleId, 'admin')
+   INSERT INTO [dbo].[AspNetRoles]
+    ([Id], [Name], [CreatedAtUtc], [CreatedBy])
+VALUES
+    (@AdminRoleId, 'admin', SYSUTCDATETIME(), N'System')
     PRINT 'Created role: admin'
 END
 ELSE
@@ -25,7 +28,10 @@ END
 IF NOT EXISTS (SELECT 1 FROM [dbo].[AspNetRoles] WHERE [Name] = 'contributors')
 BEGIN
     SET @ContributorRoleId = NEWID()
-    INSERT INTO [dbo].[AspNetRoles] ([Id], [Name]) VALUES (@ContributorRoleId, 'contributors')
+    INSERT INTO [dbo].[AspNetRoles]
+    ([Id], [Name], [CreatedAtUtc], [CreatedBy])
+VALUES
+    (@ContributorRoleId, 'contributors', SYSUTCDATETIME(), N'System')
     PRINT 'Created role: contributors'
 END
 ELSE
@@ -41,8 +47,10 @@ IF NOT EXISTS (
     WHERE [RoleId] = @AdminRoleId AND [ClaimType] = 'permission' AND [ClaimValue] = 'dashboard:read'
 )
 BEGIN
-    INSERT INTO [dbo].[AspNetRoleClaims] ([RoleId], [ClaimType], [ClaimValue])
-    VALUES (@AdminRoleId, 'permission', 'dashboard:read')
+   INSERT INTO [dbo].[AspNetRoleClaims]
+    ([RoleId], [ClaimType], [ClaimValue], [CreatedAtUtc], [CreatedBy])
+VALUES
+    (@AdminRoleId, 'permission', 'dashboard:read', SYSUTCDATETIME(), N'System')
     PRINT 'Granted admin: dashboard:read'
 END
 
@@ -51,8 +59,10 @@ IF NOT EXISTS (
     WHERE [RoleId] = @AdminRoleId AND [ClaimType] = 'permission' AND [ClaimValue] = 'dashboard:retry'
 )
 BEGIN
-    INSERT INTO [dbo].[AspNetRoleClaims] ([RoleId], [ClaimType], [ClaimValue])
-    VALUES (@AdminRoleId, 'permission', 'dashboard:retry')
+    INSERT INTO [dbo].[AspNetRoleClaims]
+    ([RoleId], [ClaimType], [ClaimValue], [CreatedAtUtc], [CreatedBy])
+VALUES
+    (@AdminRoleId, 'permission', 'dashboard:retry', SYSUTCDATETIME(), N'System')
     PRINT 'Granted admin: dashboard:retry'
 END
 
@@ -63,7 +73,9 @@ IF NOT EXISTS (
     WHERE [RoleId] = @ContributorRoleId AND [ClaimType] = 'permission' AND [ClaimValue] = 'dashboard:read'
 )
 BEGIN
-    INSERT INTO [dbo].[AspNetRoleClaims] ([RoleId], [ClaimType], [ClaimValue])
-    VALUES (@ContributorRoleId, 'permission', 'dashboard:read')
+    INSERT INTO [dbo].[AspNetRoleClaims]
+    ([RoleId], [ClaimType], [ClaimValue], [CreatedAtUtc], [CreatedBy])
+VALUES
+    (@ContributorRoleId, 'permission', 'dashboard:read', SYSUTCDATETIME(), N'System')
     PRINT 'Granted contributors: dashboard:read'
 END

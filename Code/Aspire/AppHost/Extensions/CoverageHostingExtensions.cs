@@ -7,7 +7,7 @@ public static class CoverageHostingExtensions
 {
     public static IResourceBuilder<ExecutableResource> AddCoverageDashboard(this IDistributedApplicationBuilder builder)
     {
-        var shell = "pwsh";
+        var shell = "bash";
         if (OperatingSystem.IsWindows())
         {
             var pwshPath = Path.Combine(

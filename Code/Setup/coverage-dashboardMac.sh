@@ -1,13 +1,26 @@
+
 #!/bin/bash
 # VNM Coverage Dashboard for macOS/Linux
 set -e
+export PATH="$PATH:$HOME/.dotnet/tools"
+cd "$(dirname "$0")"
 
 # Backend coverage
 echo "Generating backend coverage report..."
 if [ -d "../BackEnd/Tests" ]; then
-  dotnet test ../BackEnd/Tests --collect:"XPlat Code Coverage" || echo "Backend tests failed."
+  while IFS= read -r project; do
+    echo "Running tests: $project"
+    dotnet test "$project" \
+        --collect:"XPlat Code Coverage" \
+        --results-directory "../BackEnd/Tests/TestResults" \
+        || echo "Tests failed: $project"
+done < <(find ../BackEnd/Tests -name "*.csproj")
+
   if [ -d "../BackEnd/Tests/TestResults" ]; then
-    reportgenerator -reports:../BackEnd/Tests/TestResults/**/*.xml -targetdir:../TestCoverage/backend -reporttypes:Html
+    reportgenerator \
+    "-reports:../BackEnd/Tests/TestResults/**/coverage.cobertura.xml" \
+    "-targetdir:../TestCoverage/backend" \
+    "-reporttypes:Html"
     echo "Backend coverage report generated at ../TestCoverage/backend/index.html"
   fi
 else
@@ -18,7 +31,7 @@ fi
 echo "Generating UI coverage report..."
 if [ -d "../ReactUI" ]; then
   cd ../ReactUI
-  npm run coverage || echo "UI tests failed."
+  npm run test -- --coverage || echo "UI tests failed."
   if [ -d "coverage" ]; then
     mkdir -p ../TestCoverage/ui
     cp -r coverage/* ../TestCoverage/ui/

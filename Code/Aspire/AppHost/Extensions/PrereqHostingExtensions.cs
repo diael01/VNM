@@ -7,7 +7,7 @@ public static class PrereqHostingExtensions
 {
     public static IResourceBuilder<ExecutableResource> AddPrereqCheck(this IDistributedApplicationBuilder builder)
     {
-        var shell = "pwsh";
+        var shell ="/bin/bash";
         if (OperatingSystem.IsWindows())
         {
             var pwshPath = Path.Combine(
@@ -19,7 +19,7 @@ public static class PrereqHostingExtensions
             shell = File.Exists(pwshPath) ? pwshPath : "powershell";
         }
 
-        var script = OperatingSystem.IsWindows() ? "prereq-check.ps1" : "prereqCheckMac.sh";
+        var script = OperatingSystem.IsWindows() ? "prereq-check.ps1" : "prereq-checkMac.sh";
         var args = OperatingSystem.IsWindows()
             ? new[] { "-NoProfile", "-NonInteractive", "-File", script, "-RequireDocker", "-EnsureContainer", "vnm-sqlserver,vnm-rabbitmq" }
             : new[] { script };

@@ -5,7 +5,7 @@ set -e
 # Default values
 MODE="local"
 CONTAINER_NAME="vnm-sqlserver"
-SA_PASSWORD=""
+SA_PASSWORD="${SA_PASSWORD:-}"
 SQL_HOST="localhost"
 SQL_PORT=1433
 SQL_USER="sa"
@@ -39,10 +39,33 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+if [[ -z "$SA_PASSWORD" ]]; then
+    echo "ERROR: SA_PASSWORD environment variable is missing."
+    exit 1
+fi
+
+echo "SQL password successfully loaded."
+
+SQLCMD=""
+
+for path in /opt/mssql-tools18/bin/sqlcmd /opt/mssql-tools/bin/sqlcmd; do
+    if docker exec "$CONTAINER_NAME" test -x "$path"; then
+        SQLCMD="$path"
+        break
+    fi
+done
+
+if [[ -z "$SQLCMD" ]]; then
+    echo "ERROR: sqlcmd not found inside container."
+    exit 1
+fi
+
+echo "Using sqlcmd: $SQLCMD"
+
 # Wait for SQL Server readiness
 echo "Waiting for SQL Server container ($CONTAINER_NAME) to be ready..."
 for ((i=0;i<TIMEOUT_SECS;i++)); do
-  if docker exec "$CONTAINER_NAME" /opt/mssql-tools/bin/sqlcmd -S "$SQL_HOST,$SQL_PORT" -U "$SQL_USER" -P "$SA_PASSWORD" -Q "SELECT 1" >/dev/null 2>&1; then
+  if docker exec "$CONTAINER_NAME" "$SQLCMD" -S "$SQL_HOST,$SQL_PORT" -U "$SQL_USER" -P "$SA_PASSWORD" -C -Q "SELECT 1"; then
     echo "SQL Server is ready."
     break
   fi
@@ -54,13 +77,32 @@ if [[ $i -eq $TIMEOUT_SECS ]]; then
   exit 1
 fi
 
+echo "SQL Server connection verified successfully."
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+for file in VNM.sql VNM_TEST.sql Seed.sql; do
+    docker cp "$SCRIPT_DIR/../Database/$file" \
+        "$CONTAINER_NAME:/tmp/$file"
+done
+
 # Drop and recreate databases
 for db in VNM VNM_TEST; do
   echo "Dropping and recreating $db..."
-  docker exec "$CONTAINER_NAME" /opt/mssql-tools/bin/sqlcmd -S "$SQL_HOST,$SQL_PORT" -U "$SQL_USER" -P "$SA_PASSWORD" -Q "DROP DATABASE IF EXISTS [$db]; CREATE DATABASE [$db];"
-  echo "Seeding $db..."
-  docker exec "$CONTAINER_NAME" /opt/mssql-tools/bin/sqlcmd -S "$SQL_HOST,$SQL_PORT" -U "$SQL_USER" -P "$SA_PASSWORD" -d "$db" -i "$DATABASE_DIR/${db}.sql"
-  docker exec "$CONTAINER_NAME" /opt/mssql-tools/bin/sqlcmd -S "$SQL_HOST,$SQL_PORT" -U "$SQL_USER" -P "$SA_PASSWORD" -d "$db" -i "$DATABASE_DIR/Seed.sql"
+  docker exec "$CONTAINER_NAME" "$SQLCMD" \
+  -S "$SQL_HOST,$SQL_PORT" -U "$SQL_USER" -P "$SA_PASSWORD" \
+  -C -b -d master -Q "DROP DATABASE IF EXISTS [$db];"
+echo "Seeding $db..."
+
+docker exec "$CONTAINER_NAME" "$SQLCMD" \
+    -S "$SQL_HOST,$SQL_PORT" \
+    -U "$SQL_USER" -P "$SA_PASSWORD" -C -b \
+    -d master -i "/tmp/${db}.sql"
+
+docker exec "$CONTAINER_NAME" "$SQLCMD" \
+    -S "$SQL_HOST,$SQL_PORT" \
+    -U "$SQL_USER" -P "$SA_PASSWORD" -C -b \
+    -d "$db" -i "/tmp/Seed.sql"
 done
 
 echo "Setup complete."

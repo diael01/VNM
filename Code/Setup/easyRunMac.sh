@@ -104,5 +104,8 @@ else
     echo "(Skipping prereq-check: ./prereq-checkMac.sh not found)"
 fi
 
+echo "Installing React UI dependencies..."
+npm --prefix ../ReactUI install
+
 echo "Starting AppHost..."
 dotnet run --project "$APPHOST_PROJ"
