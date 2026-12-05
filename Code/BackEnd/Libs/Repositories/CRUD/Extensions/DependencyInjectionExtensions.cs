@@ -19,6 +19,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISourceTransferScheduleRepository, SourceTransferScheduleRepository>();
         services.AddScoped<IInverterInfoRepository, InverterInfoRepository>();
          services.AddScoped<IDailyEnergyBalanceRepository, DailyEnergyBalanceRepository>();
+        services.AddScoped<IProviderRepository, ProviderRepository>();
+        services.AddScoped<IProviderAccountRepository, ProviderAccountRepository>();
 
         services.AddScoped<IAspNetRoleRepository, AspNetRoleRepository>();
         services.AddScoped<IAspNetRoleClaimRepository, AspNetRoleClaimRepository>();

@@ -501,6 +501,124 @@ namespace Repositories.Migrations
                     b.ToTable("InverterReadings");
                 });
 
+            modelBuilder.Entity("Repositories.Models.Provider", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("AcceptanceRate")
+                        .HasColumnType("decimal(18, 5)");
+
+                    b.Property<string>("ApiBaseUrl")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("RatePerKwh")
+                        .HasColumnType("decimal(18, 5)");
+
+                    b.Property<int>("SettlementMode")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "Code" }, "IX_Providers_Code")
+                        .IsUnique();
+
+                    b.ToTable("Providers");
+                });
+
+            modelBuilder.Entity("Repositories.Models.ProviderAccount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AccountNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("AddressId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MeteringPointCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("ProviderId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "AddressId" }, "IX_ProviderAccounts_AddressId");
+
+                    b.HasIndex(new[] { "AddressId" }, "IX_ProviderAccounts_AddressId_Enabled")
+                        .IsUnique()
+                        .HasFilter("[IsEnabled] = 1");
+
+                    b.HasIndex(new[] { "ProviderId", "AccountNumber" }, "IX_ProviderAccounts_ProviderId_AccountNumber")
+                        .IsUnique();
+
+                    b.ToTable("ProviderAccounts");
+                });
+
             modelBuilder.Entity("Repositories.Models.ProviderSettlement", b =>
                 {
                     b.Property<int>("Id")
@@ -531,6 +649,9 @@ namespace Repositories.Migrations
                     b.Property<string>("Note")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("ProviderId")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("RatePerKwh")
                         .HasColumnType("decimal(18, 5)");
 
@@ -558,6 +679,8 @@ namespace Repositories.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("TransferWorkflowId");
+
+                    b.HasIndex(new[] { "ProviderId" }, "IX_ProviderSettlements_ProviderId");
 
                     b.HasIndex(new[] { "SourceAddressId" }, "IX_ProviderSettlements_SourceAddressId");
 
@@ -963,11 +1086,37 @@ namespace Repositories.Migrations
                     b.Navigation("InverterInfo");
                 });
 
+            modelBuilder.Entity("Repositories.Models.ProviderAccount", b =>
+                {
+                    b.HasOne("Repositories.Models.Address", "Address")
+                        .WithMany("ProviderAccounts")
+                        .HasForeignKey("AddressId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Repositories.Models.Provider", "Provider")
+                        .WithMany("ProviderAccounts")
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Address");
+
+                    b.Navigation("Provider");
+                });
+
             modelBuilder.Entity("Repositories.Models.ProviderSettlement", b =>
                 {
+                    b.HasOne("Repositories.Models.Provider", "Provider")
+                        .WithMany("ProviderSettlements")
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Repositories.Models.TransferWorkflow", "TransferWorkflow")
                         .WithMany()
                         .HasForeignKey("TransferWorkflowId");
+
+                    b.Navigation("Provider");
 
                     b.Navigation("TransferWorkflow");
                 });
@@ -1052,6 +1201,8 @@ namespace Repositories.Migrations
 
                     b.Navigation("InverterReadings");
 
+                    b.Navigation("ProviderAccounts");
+
                     b.Navigation("SourceTransferPolicies");
 
                     b.Navigation("TransferWorkflowDestinationAddresses");
@@ -1072,6 +1223,13 @@ namespace Repositories.Migrations
             modelBuilder.Entity("Repositories.Models.InverterInfo", b =>
                 {
                     b.Navigation("InverterReadings");
+                });
+
+            modelBuilder.Entity("Repositories.Models.Provider", b =>
+                {
+                    b.Navigation("ProviderAccounts");
+
+                    b.Navigation("ProviderSettlements");
                 });
 
             modelBuilder.Entity("Repositories.Models.SourceTransferPolicy", b =>

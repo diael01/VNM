@@ -31,6 +31,10 @@ public partial class VnmDbContext : DbContext
 
     public virtual DbSet<InverterReading> InverterReadings { get; set; }
 
+    public virtual DbSet<Provider> Providers { get; set; }
+
+    public virtual DbSet<ProviderAccount> ProviderAccounts { get; set; }
+
     public virtual DbSet<ProviderSettlement> ProviderSettlements { get; set; }
 
     public virtual DbSet<SourceTransferPolicy> SourceTransferPolicies { get; set; }
@@ -180,9 +184,50 @@ public partial class VnmDbContext : DbContext
                 .HasConstraintName("FK_InverterReadings_InverterInfos");
         });
 
+        modelBuilder.Entity<Provider>(entity =>
+        {
+            entity.HasIndex(e => e.Code, "IX_Providers_Code").IsUnique();
+
+            entity.Property(e => e.Name).HasMaxLength(100);
+            entity.Property(e => e.Code).HasMaxLength(50);
+            entity.Property(e => e.Country).HasMaxLength(50);
+            entity.Property(e => e.Currency).HasMaxLength(3);
+            entity.Property(e => e.RatePerKwh).HasColumnType("decimal(18, 5)");
+            entity.Property(e => e.AcceptanceRate).HasColumnType("decimal(18, 5)");
+            entity.Property(e => e.ApiBaseUrl).HasMaxLength(255);
+        });
+
+        modelBuilder.Entity<ProviderAccount>(entity =>
+        {
+            entity.HasIndex(e => e.AddressId, "IX_ProviderAccounts_AddressId");
+
+            // An address can have at most one enabled (current) provider account.
+            entity.HasIndex(e => e.AddressId, "IX_ProviderAccounts_AddressId_Enabled")
+                .IsUnique()
+                .HasFilter("[IsEnabled] = 1");
+
+            // Account numbers are unique within a provider; also serves as the ProviderId FK index.
+            entity.HasIndex(e => new { e.ProviderId, e.AccountNumber }, "IX_ProviderAccounts_ProviderId_AccountNumber").IsUnique();
+
+            entity.Property(e => e.AccountNumber).HasMaxLength(50);
+            entity.Property(e => e.MeteringPointCode).HasMaxLength(50);
+
+            // Account is owned by the address (same as InverterInfos).
+            entity.HasOne(d => d.Address).WithMany(p => p.ProviderAccounts)
+                .HasForeignKey(d => d.AddressId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // A provider with accounts cannot be deleted - disable it instead.
+            entity.HasOne(d => d.Provider).WithMany(p => p.ProviderAccounts)
+                .HasForeignKey(d => d.ProviderId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
         modelBuilder.Entity<ProviderSettlement>(entity =>
         {
             entity.HasIndex(e => e.SourceAddressId, "IX_ProviderSettlements_SourceAddressId");
+
+            entity.HasIndex(e => e.ProviderId, "IX_ProviderSettlements_ProviderId");
 
             entity.Property(e => e.SettledKwh).HasColumnType("decimal(18, 5)");
             entity.Property(e => e.EnergyCreditKwh).HasColumnType("decimal(18, 5)");
@@ -193,6 +238,11 @@ public partial class VnmDbContext : DbContext
         /*      entity.HasOne(d => d.SourceAddressId).WithMany(p => p.TransferWorkflowSourceAddresses)
                 .HasForeignKey(d => d.SourceAddressId)
                 .OnDelete(DeleteBehavior.ClientSetNull); */
+
+            // Settlements are audit data: a provider that has settlements cannot be deleted.
+            entity.HasOne(d => d.Provider).WithMany(p => p.ProviderSettlements)
+                .HasForeignKey(d => d.ProviderId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<SourceTransferPolicy>(entity =>

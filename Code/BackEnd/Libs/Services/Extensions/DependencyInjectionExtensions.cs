@@ -4,6 +4,7 @@ using Services.Inverter;
 using Services.Identity;
 using Services.Redirect;
 using Services.Transfers;
+using Services.Providers;
 using EnergyManagement.Services.Analytics;
 using EnergyManagement.Services.Providers;
 using EnergyManagement.Services.Transfers;
@@ -28,6 +29,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISourceTransferPolicyService, SourceTransferPolicyService>();
         services.AddScoped<ISourceTransferScheduleService, SourceTransferScheduleService>();
         services.AddScoped<ITransitionWorkflowService, TransitionWorkflowService>();
+        services.AddScoped<IProviderService, ProviderService>();
+        services.AddScoped<IProviderAccountService, ProviderAccountService>();
 
         // Register BFF redirect services
         services.AddScoped<IDashboardAddressRedirectService, DashboardAddressRedirectService>();
@@ -37,6 +40,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDashboardTransferRuleRedirectService, DashboardTransferRuleRedirectService>();
         services.AddScoped<IDashboardSourceTransferPolicyRedirectService, DashboardSourceTransferPolicyRedirectService>();
         services.AddScoped<IDashboardTransferWorkflowRedirectService, DashboardTransferWorkflowRedirectService>();
+        services.AddScoped<IDashboardProviderRedirectService, DashboardProviderRedirectService>();
 
         services.AddScoped<IProviderSettlementService, ProviderSettlementService>();
         services.AddScoped<IAvailableBalanceService, AvailableBalanceService>();

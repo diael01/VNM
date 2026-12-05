@@ -9,6 +9,8 @@ public partial class ProviderSettlement : AuditableEntity
 
     public int? TransferWorkflowId { get; set; }
 
+    public int? ProviderId { get; set; } //provider the energy was submitted to; null for settlements created before providers existed
+
   public int SourceAddressId { get; set; }
 
     public int DestinationAddressId { get; set; }
@@ -30,5 +32,7 @@ public partial class ProviderSettlement : AuditableEntity
      public string? Note { get; set; }
 
     public virtual TransferWorkflow? TransferWorkflow { get; set; }
+
+    public virtual Provider? Provider { get; set; }
 
 }

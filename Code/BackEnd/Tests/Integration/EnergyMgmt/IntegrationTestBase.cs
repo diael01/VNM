@@ -14,22 +14,16 @@ public abstract class IntegrationTestBase : IAsyncLifetime
 {
     protected readonly CustomWebApplicationFactory Factory;
 
-    // Removed static TestDb; use Factory.TestDbName for per-test isolation
-
-    private static bool _isDbInitialized = false;
-    private static readonly object _lock = new();
+    // Removed static TestDb; use Factory.TestDbName for per-test isolation.
+    // NOTE: no static "already initialized" flag here. xUnit creates a new test-class instance (and
+    // therefore a new factory with a new VNM_TEST_<guid> database) for every test, so EVERY instance
+    // must create + migrate its own database. A static flag meant only the first test in the run got one.
 
     protected IntegrationTestBase(CustomWebApplicationFactory factory)
     {
         Factory = factory;
     }
     public async Task InitializeAsync() {// Apply EF Core migrations to ensure all tables exist
-    lock (_lock)
-    {
-        if (_isDbInitialized) return;
-        _isDbInitialized = true;
-    }
-
     var config = new ConfigurationBuilder()
         .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
         .AddUserSecrets<Program>()

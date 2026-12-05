@@ -21,6 +21,7 @@ namespace EnergyManagementWeb.IntegrationTests;
 public sealed class DashboardBffCustomWebApplicationFactory : WebApplicationFactory<dashboardbff::Program>
 {
     public FakeDashboardTransferWorkflowRedirectService RedirectService { get; } = new();
+    public FakeDashboardProviderRedirectService ProviderRedirectService { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -56,6 +57,8 @@ public sealed class DashboardBffCustomWebApplicationFactory : WebApplicationFact
             services.RemoveAll<IDashboardTransferWorkflowRedirectService>();
             services.AddSingleton(RedirectService);
             services.AddSingleton<IDashboardTransferWorkflowRedirectService>(sp => sp.GetRequiredService<FakeDashboardTransferWorkflowRedirectService>());
+            services.RemoveAll<IDashboardProviderRedirectService>();
+            services.AddSingleton<IDashboardProviderRedirectService>(ProviderRedirectService);
 
             services.AddAuthentication(options =>
             {
