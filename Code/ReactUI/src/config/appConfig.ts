@@ -49,6 +49,7 @@ const transferRulesPath = import.meta.env.VITE_TRANSFER_RULE_PATH || "/api/v1/da
 const transferWorkflowsPath = import.meta.env.VITE_TRANSFER_WORKFLOW_PATH || "/api/v1/dashboard/transferWorkflows"
 const transferHistoryPath = import.meta.env.VITE_TRANSFER_HISTORY_PATH || "/api/v1/dashboard/transfers/history"
 const sourcePoliciesPath = import.meta.env.VITE_SOURCE_POLICIES_PATH || "/api/v1/dashboard/sourcePolicies"
+const providersPath = import.meta.env.VITE_PROVIDERS_PATH || "/api/v1/dashboard/providers"
 
 export const appConfig = {
   apiBaseUrl,
@@ -67,6 +68,7 @@ export const appConfig = {
     transferWorkflows: transferWorkflowsPath,
     transferHistory: transferHistoryPath,
     sourcePolicies: sourcePoliciesPath,
+    providers: providersPath,
   },
   urls: {
     authMe: combine(apiBaseUrl, authMePath),
@@ -83,6 +85,7 @@ export const appConfig = {
     transferWorkflows: combine(apiBaseUrl, transferWorkflowsPath),
     transferHistory: combine(apiBaseUrl, transferHistoryPath),
     sourcePolicies: combine(apiBaseUrl, sourcePoliciesPath),
+    providers: combine(apiBaseUrl, providersPath),
   },
 }
 

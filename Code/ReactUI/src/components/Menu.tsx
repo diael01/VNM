@@ -50,6 +50,7 @@ const menuItems: MenuItem[] = [
     key: "company",
     label: "Ext. Providers",
     children: [
+      { key: "company-gridowners", label: "Grid Owners" },
       { key: "company-add", label: "Add" },
       { key: "company-edit", label: "Edit" },
       { key: "company-delete", label: "Delete" },

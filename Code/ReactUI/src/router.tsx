@@ -10,6 +10,7 @@ const TransferRules = lazy(() => import("./pages/TransferRules"));
 const Transitions = lazy(() => import("./pages/Transitions"));
 const ConsumptionPage = lazy(() => import("./pages/ConsumptionReadingsPage"));
 const DailyBalancePage = lazy(() => import("./pages/DailyBalancePage"));
+const GridOwners = lazy(() => import("./pages/GridOwners"));
 
 function withSuspense(element: React.ReactNode) {
   return <Suspense fallback={<p>Loading page...</p>}>{element}</Suspense>;
@@ -32,6 +33,7 @@ export const router = createBrowserRouter([
           { path: "data/consumptionreadings", element: withSuspense(<ConsumptionPage permissions={[]} />) },
           { path: "analytics", element: <div>Analytics (placeholder)</div> },
           { path: "analytics/overview", element: withSuspense(<DailyBalancePage permissions={[]} />) },
+          { path: "company/gridowners", element: withSuspense(<GridOwners />) },
           { path: "admin", element: <div>Admin (placeholder)</div> },
         ],
       },
